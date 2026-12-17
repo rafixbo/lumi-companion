@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumi — AI Companion</title>
+<meta name="description" content="Lumi is a free, local-first AI companion: chat, memory, voice, diary and goals. Works in demo mode with no key; bring a free Groq or Gemini key for full AI.">
+<meta property="og:title" content="Lumi — AI Companion">
+<meta property="og:description" content="A friendly AI companion that remembers, listens and helps you grow. No key needed to start.">
+<meta property="og:image" content="https://rafixbo.github.io/lumi-companion/og.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="icon.svg" alt="Lumi logo" width="40" height="40"><div><strong>Lumi</strong><span>AI companion</span></div></div>
+    <nav id="nav" aria-label="Main">
+      <button data-view="chat" class="active">Chat</button>
+      <button data-view="memory">Memory</button>
+      <button data-view="diary">Diary</button>
+      <button data-view="goals">Goals</button>
+      <button data-view="persona">Persona</button>
+      <button data-view="settings">Settings</button>
+    </nav>
+    <div class="side-card">
+      <p id="modeLabel">Demo mode — no key needed</p>
+      <button id="freeKeyBtn" class="btn small">Add a free key</button>
+      <p class="tiny">Lumi is an AI companion, not a real person.</p>
+    </div>
+    <div class="side-tools">
+      <button id="langBtn" class="chip" aria-label="Toggle language">বাংলা</button>
+      <button id="themeBtn" class="chip" aria-label="Toggle theme">Light</button>
+    </div>
+  </aside>
+
+  <main>
+    <section id="view-chat" class="view active">
+      <header class="hero">
+        <div class="avatar-wrap" aria-hidden="true">
+          <svg class="avatar" viewBox="0 0 200 200" role="img" aria-label="Lumi avatar">
+            <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7eb6"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs>
+            <circle cx="100" cy="100" r="92" fill="url(#g1)" opacity="0.18"/>
+            <path d="M45 150c8-42 28-66 55-66s47 24 55 66c-18 10-36 14-55 14s-37-4-55-14z" fill="url(#g1)"/>
+            <circle cx="100" cy="82" r="42" fill="#ffe3ee"/>
+            <path d="M58 82c0-30 18-48 42-48s42 18 42 48c0 6-2 12-5 16-3-24-14-38-37-38s-34 14-37 38c-3-4-5-10-5-16z" fill="#4a2b5c"/>
+            <circle class="eye" cx="84" cy="86" r="5" fill="#2b1836"/><circle class="eye" cx="116" cy="86" r="5" fill="#2b1836"/>
+            <path id="mouth" d="M88 104q12 10 24 0" stroke="#c2437e" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <circle cx="70" cy="100" r="8" fill="#ffb3cd" opacity="0.8"/><circle cx="130" cy="100" r="8" fill="#ffb3cd" opacity="0.8"/>
+          </svg>
+          <span id="moodBadge" class="mood">calm</span>
+        </div>
+        <div>
+          <h1 id="companionName">Lumi</h1>
+          <p id="companionLine">Your friendly AI companion. I remember, I listen, I help you grow.</p>
+          <div class="hero-actions">
+            <button id="checkinBtn" class="btn">Daily check-in</button>
+            <button id="voiceBtn" class="btn ghost">Voice</button>
+            <label class="btn ghost file-btn">Photo<input id="photoInput" type="file" accept="image/*" hidden></label>
+          </div>
+          <p id="streakLine" class="tiny"></p>
+        </div>
+      </header>
+
+      <div id="starters" class="starters" aria-label="Conversation starters"></div>
+      <div class="search-row"><input id="searchInput" type="search" placeholder="Search this conversation..." aria-label="Search conversation"><span id="searchCount" class="tiny"></span></div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <form id="chatForm" class="composer">
+        <button type="button" id="micBtn" class="icon-btn" aria-label="Voice input">🎙</button>
+        <textarea id="chatInput" rows="1" placeholder="Talk to Lumi..." aria-label="Message"></textarea>
+        <button type="submit" class="btn send">Send</button>
+      </form>
+      <label class="tts-row"><input type="checkbox" id="ttsToggle"> Speak replies aloud (TTS)</label>
+    </section>
+
+    <section id="view-memory" class="view"><h2>Memory</h2><p class="muted">What Lumi remembers about you. Edit or delete anything. Stored only on this device.</p>
+      <form id="memoryForm" class="inline-form"><input id="memoryText" placeholder="Add a fact, e.g. I study HSC science" required><button class="btn">Add</button></form>
+      <ul id="memoryList" class="cards"></ul>
+      <button id="clearMemory" class="btn danger">Delete all memory</button>
+    </section>
+
+    <section id="view-diary" class="view"><h2>Diary</h2><p class="muted">A private journal on this device. Lumi can reflect on an entry with you.</p>
+      <form id="diaryForm"><input id="diaryTitle" placeholder="Title" required><textarea id="diaryText" rows="4" placeholder="Dear diary..." required></textarea><button class="btn">Save entry</button></form>
+      <ul id="diaryList" class="cards"></ul>
+    </section>
+
+    <section id="view-goals" class="view"><h2>Goals &amp; habits</h2><p class="muted">Small daily wins, with Lumi cheering you on.</p>
+      <form id="goalForm" class="inline-form"><input id="goalText" placeholder="Goal, e.g. Study physics 25 minutes" required><button class="btn">Add goal</button></form>
+      <ul id="goalList" class="cards"></ul>
+    </section>
+
+    <section id="view-persona" class="view"><h2>Persona</h2><p class="muted">Shape your companion. Original characters only — no real people.</p>
+      <div id="personaGrid" class="persona-grid"></div>
+      <form id="personaForm">
+        <label>Companion name<input id="personaName" maxlength="30"></label>
+        <label>Traits (comma separated)<input id="personaTraits"></label>
+        <label>Tone<input id="personaTone"></label>
+        <button class="btn">Save persona</button>
+      </form>
+    </section>
+
+    <section id="view-settings" class="view"><h2>Settings</h2>
+      <div class="panel">
+        <h3>AI provider (BYOK)</h3>
+        <p class="muted">No key? Demo mode already works. For full AI, get a <strong>free no-card key</strong> — Groq or Gemini AI Studio are best for Bangladesh — then paste it once. Keys stay in this browser only, never sent anywhere except your chosen provider.</p>
+        <label>Provider<select id="providerSelect"></select></label>
+        <p id="providerInfo" class="muted"></p>
+        <a id="providerLink" class="btn ghost" href="#" target="_blank" rel="noopener">Get a free key</a>
+        <label>Base URL<input id="baseUrl" placeholder="https://api.groq.com/openai/v1"></label>
+        <label>Model<input id="modelName" placeholder="openai/gpt-oss-120b"></label>
+        <label>API key<input id="apiKey" type="password" placeholder="Paste your free key" autocomplete="off"></label>
+        <div class="row"><button id="saveProvider" class="btn">Save &amp; use</button><button id="testProvider" class="btn ghost">Test connection</button><button id="useDemo" class="btn ghost">Back to demo</button></div>
+        <p id="providerStatus" class="tiny" role="status"></p>
+      </div>
+      <div class="panel"><h3>Your data</h3>
+        <div class="row"><button id="exportBtn" class="btn ghost">Export JSON</button>
+        <label class="btn ghost file-btn">Import JSON<input id="importInput" type="file" accept="application/json" hidden></label>
+        <button id="wipeBtn" class="btn danger">Delete everything</button></div>
+        <p class="tiny">Local-first: chat, memory, diary and goals live in this browser. No account, no telemetry, no backend.</p>
+      </div>
+      <div class="panel"><h3>Safety</h3><p class="tiny">Lumi is an AI, not a real person, doctor or therapist. Friendly companion framing only. If you feel unsafe, contact someone you trust or emergency services (999 in Bangladesh).</p></div>
+    </section>
+  </main>
+</div>
+<div id="onboard" class="modal" hidden><div class="modal-card">
+  <img src="icon.svg" alt="" width="64" height="64"><h2>Meet Lumi</h2>
+  <p>A friendly AI companion that remembers, listens and helps you grow. Works right now in demo mode — no key, no signup, no card.</p>
+  <label>Your name (optional)<input id="onboardName" placeholder="e.g. Rafi"></label>
+  <div class="row"><button id="onboardStart" class="btn">Start chatting</button><button id="onboardKey" class="btn ghost">I want a free AI key</button></div>
+  <p class="tiny">Lumi is an AI, not a real person. Your data stays on this device.</p>
+</div></div>
+<script src="core.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

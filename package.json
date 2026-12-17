@@ -1,0 +1,14 @@
+{
+  "name": "lumi-companion",
+  "version": "1.0.0",
+  "description": "Lumi \u2014 free local-first AI companion PWA. Demo mode with no key; BYOK free Groq/Gemini presets.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/core.test.js",
+    "lint": "node --check src/core.js && node --check public/app.js && node --check public/core.js && node --check scripts/serve.js",
+    "start": "node scripts/serve.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
